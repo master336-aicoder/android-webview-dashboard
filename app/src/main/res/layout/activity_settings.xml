@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F7F8FA">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <Button
+            android:id="@+id/backBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="← 返回全屏" />
+
+        <!-- URL 输入与导航（FR-1） -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="网址" />
+
+        <EditText
+            android:id="@+id/urlInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="输入网址，如 example.com"
+            android:inputType="textUri"
+            android:maxLength="2048"
+            android:singleLine="true" />
+
+        <TextView
+            android:id="@+id/urlError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#C62828"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnLoad"
+                style="@style/SettingsInlineBtn"
+                android:text="加载" />
+
+            <Button
+                android:id="@+id/btnStop"
+                style="@style/SettingsInlineBtn"
+                android:text="停止" />
+
+            <Button
+                android:id="@+id/btnGoBack"
+                style="@style/SettingsInlineBtn"
+                android:text="后退" />
+
+            <Button
+                android:id="@+id/btnGoForward"
+                style="@style/SettingsInlineBtn"
+                android:text="前进" />
+        </LinearLayout>
+
+        <!-- 自动刷新（FR-3） -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="自动刷新" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Switch
+                android:id="@+id/swRefresh"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="开启" />
+
+            <EditText
+                android:id="@+id/etInterval"
+                android:layout_width="72dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:inputType="number"
+                android:maxLength="5"
+                android:singleLine="true" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="秒（5~86400）"
+                android:textColor="#4A4A4A" />
+        </LinearLayout>
+
+        <!-- JavaScript（FR-4） -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="JavaScript" />
+
+        <Switch
+            android:id="@+id/swJs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="启用 JS 执行（修改后自动重载）" />
+
+        <!-- 视图模式 UA（FR-5） -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="视图模式（UA）" />
+
+        <RadioGroup
+            android:id="@+id/rgUa"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/rbUaMobile"
+                style="@style/SettingsRadio"
+                android:text="移动端 Chrome（Android）" />
+
+            <RadioButton
+                android:id="@+id/rbUaIos"
+                style="@style/SettingsRadio"
+                android:text="iOS Safari" />
+
+            <RadioButton
+                android:id="@+id/rbUaDesktop"
+                style="@style/SettingsRadio"
+                android:text="桌面端 Chrome（Windows）" />
+
+            <RadioButton
+                android:id="@+id/rbUaMac"
+                style="@style/SettingsRadio"
+                android:text="桌面端 Safari（macOS）" />
+
+            <RadioButton
+                android:id="@+id/rbUaCustom"
+                style="@style/SettingsRadio"
+                android:text="自定义 UA" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/etUaCustom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="自定义 User-Agent（1~256 字符）"
+            android:maxLength="256"
+            android:singleLine="true"
+            android:visibility="gone" />
+
+        <!-- 分辨率模拟（FR-6） -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="分辨率（逻辑像素）— 电脑" />
+
+        <GridLayout
+            android:id="@+id/gridPc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="3" />
+
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="分辨率（逻辑像素）— 手机" />
+
+        <GridLayout
+            android:id="@+id/gridPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="3" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etWidth"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:hint="宽"
+                android:inputType="number"
+                android:maxLength="4"
+                android:singleLine="true" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:text="×"
+                android:textColor="#1F1F1F" />
+
+            <EditText
+                android:id="@+id/etHeight"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:hint="高"
+                android:inputType="number"
+                android:maxLength="4"
+                android:singleLine="true" />
+
+            <Button
+                android:id="@+id/btnApplyRes"
+                style="@style/SettingsInlineBtn"
+                android:text="应用自定义" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="显示方式" />
+
+        <RadioGroup
+            android:id="@+id/rgDisplay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbFit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="缩放适配" />
+
+            <RadioButton
+                android:id="@+id/rbRaw"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:text="原始大小" />
+        </RadioGroup>
+
+        <!-- 屏幕方向 -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="屏幕方向" />
+
+        <RadioGroup
+            android:id="@+id/rgOrientation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbOrientAuto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="跟随系统" />
+
+            <RadioButton
+                android:id="@+id/rbOrientPortrait"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="竖屏" />
+
+            <RadioButton
+                android:id="@+id/rbOrientLandscape"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="横屏" />
+        </RadioGroup>
+
+        <!-- 调试（FR-8） -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="调试" />
+
+        <Switch
+            android:id="@+id/swDebug"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="允许 chrome://inspect 远程调试" />
+
+        <Button
+            android:id="@+id/btnReset"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="恢复默认" />
+    </LinearLayout>
+</ScrollView>
