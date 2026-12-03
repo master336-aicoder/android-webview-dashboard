@@ -260,10 +260,9 @@ class MainActivity : AppCompatActivity() {
     private fun applyPageStyle() {
         val w = webView ?: return
         if (!cfg.jsOn) return
-        val zoom = cfg.pageZoom / 100.0
+        // 页面缩放改由视口重排实现（rebuildViewport），此处仅注入基准字号
         val base = cfg.baseFontPx
         val js = "(function(){var de=document.documentElement;if(!de)return;" +
-            "de.style.zoom='$zoom';" +
             "de.style.setProperty('font-size','$base" + "px','important');})()"
         w.evaluateJavascript(js, null)
     }
@@ -284,38 +283,11 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val vw = (cfg.resW * density).toInt().coerceAtLeast(1)
-        val vh = (cfg.resH * density).toInt().coerceAtLeast(1)
-        if (cfg.isFullscreen) {
-            // 全屏档：WebView 直接铺满容器，不缩放
-            w.scaleX = 1f
-            w.scaleY = 1f
-            w.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            container.addView(w)
-            return
-        }
-        if (cfg.fitMode) {
-            // 宽度铺满 + 高度自适应：渲染区恒等于屏幕，任何宽高比组合均无黑边；
-            // 视口宽恒等于所选值，视口高自动取"恰好铺满屏高"值（innerHeight 随屏幕调整）
-            val scale = screenW.toFloat() / vw
-            val layoutH = (screenH / scale).toInt().coerceAtLeast(1)
-            w.layoutParams = FrameLayout.LayoutParams(vw, layoutH)
-            val wrapper = FrameLayout(this)
-            wrapper.layoutParams = FrameLayout.LayoutParams(screenW, screenH)
-            wrapper.addView(w)
-            w.pivotX = 0f
-            w.pivotY = 0f
-            w.scaleX = scale
-            w.scaleY = scale
-            container.addView(
-                wrapper,
-                FrameLayout.LayoutParams(screenW, screenH, Gravity.TOP or Gravity.START)
-            )
-        } else {
+        if (!cfg.isFullscreen && !cfg.fitMode) {
             // 原始大小：1 CSS 像素 = 1 屏幕像素；宽不足屏幕扩展、超出可横向滚动，
-            // 高恒取屏高保证铺满（页面内容超出视口时由页面自身纵向滚动）
+            // 高恒取屏高保证铺满。此模式不参与页面缩放。
             val layoutW = vw.coerceAtLeast(screenW)
-            val layoutH = screenH
-            w.layoutParams = FrameLayout.LayoutParams(layoutW, layoutH)
+            w.layoutParams = FrameLayout.LayoutParams(layoutW, screenH)
             w.scaleX = 1f
             w.scaleY = 1f
             val hsv = HorizontalScrollView(this)
@@ -324,7 +296,29 @@ class MainActivity : AppCompatActivity() {
                 hsv,
                 ViewGroup.LayoutParams(screenW, screenH)
             )
+            return
         }
+        // 全屏档与缩放适配统一为"视口重排缩放"（浏览器 Ctrl+/- 语义）：
+        // pageZoom 直接改变 CSS 视口宽高（innerWidth=基准宽/zoom），外层 wrapper
+        // 按 zoom 反向缩放回屏幕尺寸，任何方向/分辨率/缩放组合下渲染区恒铺满屏幕，
+        // 且不依赖 CSS zoom，站点 100vh 布局不会塌陷
+        val z = cfg.pageZoom / 100.0
+        val baseW = if (cfg.isFullscreen) screenW else vw
+        val layoutW = (baseW / z).toInt().coerceAtLeast(1)
+        val scale = screenW.toFloat() / layoutW
+        val layoutH = (screenH / scale).toInt().coerceAtLeast(1)
+        w.layoutParams = FrameLayout.LayoutParams(layoutW, layoutH)
+        val wrapper = FrameLayout(this)
+        wrapper.layoutParams = FrameLayout.LayoutParams(screenW, screenH)
+        wrapper.addView(w)
+        w.pivotX = 0f
+        w.pivotY = 0f
+        w.scaleX = scale
+        w.scaleY = scale
+        container.addView(
+            wrapper,
+            FrameLayout.LayoutParams(screenW, screenH, Gravity.TOP or Gravity.START)
+        )
     }
 
     override fun onResume() {
