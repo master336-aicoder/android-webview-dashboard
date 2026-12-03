@@ -197,6 +197,7 @@ class MainActivity : AppCompatActivity() {
                 pageLoading = false
                 progressBar.progress = 100
                 handler.postDelayed({ progressBar.visibility = View.GONE }, 800)
+                applyPageStyle()
             }
 
             override fun onReceivedError(
@@ -229,11 +230,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 应用影响渲染的配置项（JS/UA/方向/调试），在版本变更时调用 */
+    /** 应用影响渲染的配置项（JS/UA/文字缩放/方向/调试），在版本变更时调用 */
     private fun applySettings() {
         val w = webView ?: return
         w.settings.javaScriptEnabled = cfg.jsOn
         w.settings.userAgentString = cfg.uaString()
+        w.settings.textZoom = cfg.textZoom
         w.settings.loadWithOverviewMode = cfg.fitMode
         WebView.setWebContentsDebuggingEnabled(cfg.debugOn)
         applyOrientation()
@@ -245,6 +247,22 @@ class MainActivity : AppCompatActivity() {
             2 -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             else -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
+    }
+
+    /**
+     * 页面缩放与基准字号（FR-10/FR-11）：注入 CSS zoom 实现整页缩放，
+     * html 根元素 font-size 强制为基准字号（影响 rem 布局）。
+     * 依赖 JS，禁用时不生效；页面加载完成后自动重新应用。
+     */
+    private fun applyPageStyle() {
+        val w = webView ?: return
+        if (!cfg.jsOn) return
+        val zoom = cfg.pageZoom / 100.0
+        val base = cfg.baseFontPx
+        val js = "(function(){var de=document.documentElement;if(!de)return;" +
+            "de.style.zoom='$zoom';" +
+            "de.style.setProperty('font-size','$base" + "px','important');})()"
+        w.evaluateJavascript(js, null)
     }
 
     /**
@@ -306,6 +324,7 @@ class MainActivity : AppCompatActivity() {
             appliedVersion = cfg.version
             applySettings()
             rebuildViewport()
+            applyPageStyle()
         }
         // 动作标记独立于版本消费，避免 URL 加载/停止/导航丢失
         val needReload = cfg.consumeReload()

@@ -73,6 +73,21 @@ class ConfigStore(context: Context) {
         get() = sp.getInt(KEY_ORIENT, 0)
         set(v) { sp.edit().putInt(KEY_ORIENT, v).apply(); bump(false) }
 
+    /** 页面整体缩放百分比（FR-10），25~400，默认 100 */
+    var pageZoom: Int
+        get() = sp.getInt(KEY_PAGE_ZOOM, 100)
+        set(v) { sp.edit().putInt(KEY_PAGE_ZOOM, v).apply(); bump(false) }
+
+    /** 基准字号 px（FR-11），html 根元素 font-size，4~72，默认 4 */
+    var baseFontPx: Int
+        get() = sp.getInt(KEY_BASE_FONT, 4)
+        set(v) { sp.edit().putInt(KEY_BASE_FONT, v).apply(); bump(false) }
+
+    /** 文字缩放百分比（FR-11），作用于 WebSettings.textZoom，25~400，默认 100 */
+    var textZoom: Int
+        get() = sp.getInt(KEY_TEXT_ZOOM, 100)
+        set(v) { sp.edit().putInt(KEY_TEXT_ZOOM, v).apply(); bump(true) }
+
     var debugOn: Boolean
         get() = sp.getBoolean(KEY_DEBUG, false)
         set(v) { sp.edit().putBoolean(KEY_DEBUG, v).apply(); bump(false) }
@@ -120,6 +135,9 @@ class ConfigStore(context: Context) {
         const val KEY_RES_H = "res_h"
         const val KEY_FIT = "fit_mode"
         const val KEY_ORIENT = "orientation_mode"
+        const val KEY_PAGE_ZOOM = "page_zoom"
+        const val KEY_BASE_FONT = "base_font_px"
+        const val KEY_TEXT_ZOOM = "text_zoom"
         const val KEY_DEBUG = "debug_on"
         const val KEY_LOAD = "load_flag"
         const val KEY_STOP = "stop_flag"

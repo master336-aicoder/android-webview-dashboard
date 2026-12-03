@@ -237,6 +237,107 @@
                 android:text="原始大小" />
         </RadioGroup>
 
+        <!-- 缩放与字体 -->
+        <TextView
+            style="@style/SettingsSectionTitle"
+            android:text="缩放与字体" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="页面缩放（整页内容等比缩放，25~400%）"
+            android:textColor="#4A4A4A" />
+
+        <LinearLayout
+            android:id="@+id/rowZoomPresets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="自定义 %"
+                android:textColor="#1F1F1F" />
+
+            <EditText
+                android:id="@+id/etPageZoom"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:inputType="number"
+                android:maxLength="3" />
+
+            <Button
+                android:id="@+id/btnApplyPageZoom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="应用" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="文字缩放 %（仅放大文字，25~400）"
+                android:textColor="#4A4A4A" />
+
+            <EditText
+                android:id="@+id/etTextZoom"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:inputType="number"
+                android:maxLength="3" />
+
+            <Button
+                android:id="@+id/btnApplyTextZoom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="应用" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="基准字号 px（4~72）"
+                android:textColor="#4A4A4A" />
+
+            <EditText
+                android:id="@+id/etBaseFont"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:inputType="number"
+                android:maxLength="2" />
+
+            <Button
+                android:id="@+id/btnApplyBaseFont"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="应用" />
+        </LinearLayout>
+
         <!-- 屏幕方向 -->
         <TextView
             style="@style/SettingsSectionTitle"

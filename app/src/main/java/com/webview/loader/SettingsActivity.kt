@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
 import android.widget.GridLayout
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.Switch
@@ -28,7 +29,11 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var etUaCustom: EditText
     private lateinit var etWidth: EditText
     private lateinit var etHeight: EditText
+    private lateinit var etPageZoom: EditText
+    private lateinit var etTextZoom: EditText
+    private lateinit var etBaseFont: EditText
     private val resButtons = mutableListOf<Pair<Pair<Int, Int>, Button>>()
+    private val zoomButtons = mutableListOf<Pair<Int, Button>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +48,7 @@ class SettingsActivity : AppCompatActivity() {
         setupUaSection()
         setupResolutionSection()
         setupDisplaySection()
+        setupZoomSection()
         setupOrientationSection()
         setupDebugSection()
 
@@ -234,6 +240,78 @@ class SettingsActivity : AppCompatActivity() {
                 if (cfg.fitMode) "显示方式：缩放适配" else "显示方式：原始大小",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+    }
+
+    private fun setupZoomSection() {
+        val row = findViewById<LinearLayout>(R.id.rowZoomPresets)
+        listOf(60, 80, 100, 120).forEach { pct ->
+            val btn = Button(this).apply {
+                text = "$pct%"
+                textSize = 12f
+                minWidth = 0
+                setMinWidth(0)
+                setPadding(8, 4, 8, 4)
+                layoutParams = LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+                ).apply { setMargins(4, 0, 4, 0) }
+                setOnClickListener {
+                    cfg.pageZoom = pct
+                    etPageZoom.setText(pct.toString())
+                    refreshZoomHighlight()
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        "已应用页面缩放 $pct%，返回后生效",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+            zoomButtons.add(pct to btn)
+            row.addView(btn)
+        }
+        etPageZoom = findViewById(R.id.etPageZoom)
+        etTextZoom = findViewById(R.id.etTextZoom)
+        etBaseFont = findViewById(R.id.etBaseFont)
+        etPageZoom.setText(cfg.pageZoom.toString())
+        etTextZoom.setText(cfg.textZoom.toString())
+        etBaseFont.setText(cfg.baseFontPx.toString())
+        refreshZoomHighlight()
+
+        findViewById<Button>(R.id.btnApplyPageZoom).setOnClickListener {
+            val v = etPageZoom.text.toString().toIntOrNull()
+            if (v == null || v < 25 || v > 400) {
+                Toast.makeText(this, "页面缩放需在 25~400% 之间", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            cfg.pageZoom = v
+            refreshZoomHighlight()
+            Toast.makeText(this, "已应用页面缩放 $v%，返回后生效", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.btnApplyTextZoom).setOnClickListener {
+            val v = etTextZoom.text.toString().toIntOrNull()
+            if (v == null || v < 25 || v > 400) {
+                Toast.makeText(this, "文字缩放需在 25~400% 之间", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            cfg.textZoom = v
+            Toast.makeText(this, "已应用文字缩放 $v%，返回后重载生效", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.btnApplyBaseFont).setOnClickListener {
+            val v = etBaseFont.text.toString().toIntOrNull()
+            if (v == null || v < 4 || v > 72) {
+                Toast.makeText(this, "基准字号需在 4~72 px 之间", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            cfg.baseFontPx = v
+            Toast.makeText(this, "已应用基准字号 ${v}px，返回后生效", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun refreshZoomHighlight() {
+        zoomButtons.forEach { (pct, btn) ->
+            val selected = pct == cfg.pageZoom
+            btn.setBackgroundColor(if (selected) Color.parseColor("#2E7D32") else Color.parseColor("#E0E0E0"))
+            btn.setTextColor(if (selected) Color.WHITE else Color.DKGRAY)
         }
     }
 
