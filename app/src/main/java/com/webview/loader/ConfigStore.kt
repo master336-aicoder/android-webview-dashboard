@@ -59,6 +59,10 @@ class ConfigStore(context: Context) {
         bump(true)
     }
 
+    /** 0×0 为"全屏"档位：按设备实际尺寸渲染，不做分辨率模拟与缩放 */
+    val isFullscreen: Boolean
+        get() = resW == 0 || resH == 0
+
     /** true 缩放适配，false 原始大小 */
     var fitMode: Boolean
         get() = sp.getBoolean(KEY_FIT, true)
@@ -148,14 +152,16 @@ object UA {
         else custom.ifEmpty { PRESETS[MODE_MOBILE].second }
 }
 
-/** 分辨率预置档位（FR-6），逻辑像素 W×H */
+/** 分辨率预置档位（FR-6），逻辑像素 W×H；0×0 为"全屏"，手机与电脑列表均含 */
 object Presets {
     val PC = listOf(
         1280 to 720, 1366 to 768, 1440 to 900,
-        1600 to 900, 1920 to 1080, 2560 to 1440
+        1600 to 900, 1920 to 1080, 2560 to 1440,
+        0 to 0
     )
     val PHONE = listOf(
         360 to 640, 360 to 800, 375 to 667,
-        390 to 844, 412 to 915, 414 to 896
+        390 to 844, 412 to 915, 414 to 896,
+        0 to 0
     )
 }

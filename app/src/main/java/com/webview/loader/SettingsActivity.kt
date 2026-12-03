@@ -182,8 +182,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun buildResGrid(grid: GridLayout, presets: List<Pair<Int, Int>>) {
         presets.forEach { size ->
+            val label = if (size.first == 0) "全屏" else "${size.first}×${size.second}"
             val btn = Button(this).apply {
-                text = "${size.first}×${size.second}"
+                text = label
                 textSize = 12f
                 minWidth = 0
                 setMinWidth(0)
@@ -197,12 +198,15 @@ class SettingsActivity : AppCompatActivity() {
                 layoutParams = lp
                 setOnClickListener {
                     cfg.setRes(size.first, size.second)
-                    etWidth.setText(size.first.toString())
-                    etHeight.setText(size.second.toString())
+                    if (size.first != 0) {
+                        etWidth.setText(size.first.toString())
+                        etHeight.setText(size.second.toString())
+                    }
                     refreshResHighlight()
                     Toast.makeText(
                         this@SettingsActivity,
-                        "已应用分辨率 ${size.first}×${size.second}，返回后生效",
+                        if (size.first == 0) "已应用全屏（按设备实际尺寸渲染），返回后生效"
+                        else "已应用分辨率 ${size.first}×${size.second}，返回后生效",
                         Toast.LENGTH_SHORT
                     ).show()
                 }

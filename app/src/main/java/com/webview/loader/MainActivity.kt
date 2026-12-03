@@ -264,6 +264,14 @@ class MainActivity : AppCompatActivity() {
         }
         val vw = (cfg.resW * density).toInt().coerceAtLeast(1)
         val vh = (cfg.resH * density).toInt().coerceAtLeast(1)
+        if (cfg.isFullscreen) {
+            // 全屏档：WebView 直接铺满容器，不缩放
+            w.scaleX = 1f
+            w.scaleY = 1f
+            w.layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            container.addView(w)
+            return
+        }
         w.layoutParams = FrameLayout.LayoutParams(vw, vh)
         if (cfg.fitMode) {
             // 宽高双向适配：完整视口可见，横屏下不会因仅适配宽度而放大裁切
