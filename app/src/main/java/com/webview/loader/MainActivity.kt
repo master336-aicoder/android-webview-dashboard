@@ -292,12 +292,12 @@ class MainActivity : AppCompatActivity() {
         }
         w.layoutParams = FrameLayout.LayoutParams(vw, vh)
         if (cfg.fitMode) {
-            // 宽高双向适配：完整视口可见，横屏下不会因仅适配宽度而放大裁切
-            val scale = minOf(screenW.toFloat() / vw, screenH.toFloat() / vh)
-            val drawnW = (vw * scale).toInt()
+            // 宽度铺满策略：横向无黑边；纵向超出屏幕部分裁剪，页面内可滚动查看
+            val scale = screenW.toFloat() / vw
+            val drawnW = screenW
             val drawnH = (vh * scale).toInt()
             val wrapper = FrameLayout(this)
-            wrapper.layoutParams = FrameLayout.LayoutParams(drawnW, drawnH)
+            wrapper.layoutParams = FrameLayout.LayoutParams(drawnW, drawnH.coerceAtMost(screenH))
             wrapper.addView(w)
             w.pivotX = 0f
             w.pivotY = 0f
@@ -305,7 +305,7 @@ class MainActivity : AppCompatActivity() {
             w.scaleY = scale
             container.addView(
                 wrapper,
-                FrameLayout.LayoutParams(drawnW, drawnH, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                FrameLayout.LayoutParams(drawnW, drawnH.coerceAtMost(screenH), Gravity.TOP or Gravity.START)
             )
         } else {
             val hsv = HorizontalScrollView(this)
