@@ -172,7 +172,9 @@ class MainActivity : AppCompatActivity() {
         w.settings.apply {
             javaScriptEnabled = cfg.jsOn
             userAgentString = cfg.uaString()
-            useWideViewPort = true
+            // 缩放适配开启 wide viewport 由布局尺寸决定视口；
+            // 原始大小关闭之并锁定 initialScale=100，确保 1 CSS px = 1 屏幕 px
+            useWideViewPort = cfg.fitMode
             loadWithOverviewMode = cfg.fitMode
             domStorageEnabled = true
             allowFileAccess = false
@@ -235,7 +237,9 @@ class MainActivity : AppCompatActivity() {
         w.settings.javaScriptEnabled = cfg.jsOn
         w.settings.userAgentString = cfg.uaString()
         w.settings.textZoom = cfg.textZoom
+        w.settings.useWideViewPort = cfg.fitMode
         w.settings.loadWithOverviewMode = cfg.fitMode
+        if (!cfg.fitMode && !cfg.isFullscreen) w.setInitialScale(100)
         WebView.setWebContentsDebuggingEnabled(cfg.debugOn)
         applyOrientation()
     }
@@ -289,14 +293,14 @@ class MainActivity : AppCompatActivity() {
             container.addView(w)
             return
         }
-        w.layoutParams = FrameLayout.LayoutParams(vw, vh)
         if (cfg.fitMode) {
-            // 宽度铺满策略：横向无黑边；纵向超出屏幕部分裁剪，页面内可滚动查看
+            // 宽度铺满 + 高度自适应：渲染区恒等于屏幕，任何宽高比组合均无黑边；
+            // 视口宽恒等于所选值，视口高自动取"恰好铺满屏高"值（innerHeight 随屏幕调整）
             val scale = screenW.toFloat() / vw
-            val drawnW = screenW
-            val drawnH = (vh * scale).toInt()
+            val layoutH = (screenH / scale).toInt().coerceAtLeast(1)
+            w.layoutParams = FrameLayout.LayoutParams(vw, layoutH)
             val wrapper = FrameLayout(this)
-            wrapper.layoutParams = FrameLayout.LayoutParams(drawnW, drawnH.coerceAtMost(screenH))
+            wrapper.layoutParams = FrameLayout.LayoutParams(screenW, screenH)
             wrapper.addView(w)
             w.pivotX = 0f
             w.pivotY = 0f
@@ -304,14 +308,21 @@ class MainActivity : AppCompatActivity() {
             w.scaleY = scale
             container.addView(
                 wrapper,
-                FrameLayout.LayoutParams(drawnW, drawnH.coerceAtMost(screenH), Gravity.TOP or Gravity.START)
+                FrameLayout.LayoutParams(screenW, screenH, Gravity.TOP or Gravity.START)
             )
         } else {
+            // 原始大小：1 CSS 像素 = 1 屏幕像素；宽不足屏幕扩展、超出可横向滚动，
+            // 高恒取屏高保证铺满（页面内容超出视口时由页面自身纵向滚动）
+            val layoutW = vw.coerceAtLeast(screenW)
+            val layoutH = screenH
+            w.layoutParams = FrameLayout.LayoutParams(layoutW, layoutH)
+            w.scaleX = 1f
+            w.scaleY = 1f
             val hsv = HorizontalScrollView(this)
             hsv.addView(w)
             container.addView(
                 hsv,
-                ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, vh.coerceAtMost(screenH))
+                ViewGroup.LayoutParams(screenW, screenH)
             )
         }
     }
@@ -408,6 +419,11 @@ class MainActivity : AppCompatActivity() {
     /** 全屏沉浸：隐藏状态栏与导航栏，侧边滑动临时显示 */
     private fun enterImmersive() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // 内容延伸进刘海/挖孔区，消除顶部黑边（API 27+）
+        if (android.os.Build.VERSION.SDK_INT >= 27) {
+            window.attributes.layoutInDisplayCutoutMode =
+                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior =
