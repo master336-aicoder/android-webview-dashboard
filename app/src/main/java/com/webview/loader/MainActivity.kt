@@ -11,7 +11,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -47,6 +46,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var container: FrameLayout
     private lateinit var progressBar: ProgressBar
     private lateinit var badge: TextView
+    private lateinit var settingsIcon: TextView
     private lateinit var errorPanel: LinearLayout
     private lateinit var errorText: TextView
 
@@ -54,12 +54,11 @@ class MainActivity : AppCompatActivity() {
     private var appliedVersion = -1
     private var density = 1f
 
-    // 触摸跟踪：判定"单次轻触空白处"
+    // 触摸跟踪：判定"单次轻触"以显示悬浮设置图标
     private var downTime = 0L
     private var downX = 0f
     private var downY = 0f
     private var multiTouch = false
-    private lateinit var gestureDetector: GestureDetector
 
     // 自动刷新计时
     private val handler = Handler(Looper.getMainLooper())
@@ -68,6 +67,9 @@ class MainActivity : AppCompatActivity() {
     private var pausedRemain = 0L
     private var pageLoading = false
 
+    /** 悬浮设置图标无操作 5 秒自动隐藏 */
+    private val hideIcon = Runnable { settingsIcon.visibility = View.GONE }
+    private val ICON_HIDE_MS = 5000L
     private val tick = object : Runnable {
         override fun run() {
             val now = System.currentTimeMillis()
@@ -133,13 +135,10 @@ class MainActivity : AppCompatActivity() {
         }
         badge.setOnClickListener { openSettings() }
 
-        enterImmersive()
+        settingsIcon = findViewById(R.id.settingsIcon)
+        settingsIcon.setOnClickListener { openSettings() }
 
-        gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onLongPress(e: MotionEvent) {
-                openSettings()
-            }
-        })
+        enterImmersive()
 
         createWebView()
         applyOrientation()
@@ -365,7 +364,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        gestureDetector.onTouchEvent(ev)
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downTime = SystemClock.uptimeMillis()
@@ -377,44 +375,15 @@ class MainActivity : AppCompatActivity() {
             MotionEvent.ACTION_UP -> {
                 val duration = SystemClock.uptimeMillis() - downTime
                 val distance = hypot((ev.x - downX).toDouble(), (ev.y - downY).toDouble())
-                // 单次轻触且位移小才进入空白判定，滚动/缩放/双击不触发
-                if (!multiTouch && duration < 300 && distance < 30 * density) {
-                    maybeBlankTap(ev.x, ev.y)
-                }
+                // 单次轻触显示悬浮设置图标；事件照常分发，不拦截页面交互
+                val isTap = !multiTouch && duration < 300 && distance < 30 * density
+                if (isTap) settingsIcon.visibility = View.VISIBLE
+                // 任何触摸操作重置 5 秒自动隐藏计时
+                handler.removeCallbacks(hideIcon)
+                handler.postDelayed(hideIcon, ICON_HIDE_MS)
             }
         }
         return super.dispatchTouchEvent(ev)
-    }
-
-    /** 触点换算为视口归一化坐标，注入 JS 判定是否命中空白区域（FR-7 入口） */
-    private fun maybeBlankTap(x: Float, y: Float) {
-        val w = webView ?: return
-        // JS 禁用时 elementFromPoint 不可用，轻触直接视为命中空白
-        if (!cfg.jsOn) {
-            openSettings()
-            return
-        }
-        val loc = IntArray(2)
-        w.getLocationOnScreen(loc)
-        if (w.width == 0 || w.height == 0) return
-        // 触点换算须基于缩放后的实际绘制尺寸，而非布局尺寸
-        val drawnW = w.width * w.scaleX
-        val drawnH = w.height * w.scaleY
-        val nx = (x - loc[0]) / drawnW
-        val ny = (y - loc[1]) / drawnH
-        if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return
-        val js = "(function(nx,ny){" +
-            "var x=nx*window.innerWidth,y=ny*window.innerHeight;" +
-            "var el=document.elementFromPoint(x,y);" +
-            "if(!el)return 'blank';" +
-            "var t=el.tagName;" +
-            "if(t==='HTML'||t==='BODY')return 'blank';" +
-            "if(el.closest('a,button,input,select,textarea,[onclick],[role=\"button\"],[contenteditable]'))return 'interactive';" +
-            "return 'blank';" +
-            "})($nx,$ny)"
-        w.evaluateJavascript(js) { result ->
-            if (result?.trim('"') == "blank") openSettings()
-        }
     }
 
     private fun openSettings() {

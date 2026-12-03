@@ -37,6 +37,22 @@
         android:textSize="12sp"
         android:visibility="gone" />
 
+    <!-- 悬浮设置图标：页面点击后出现，无操作 5 秒自动隐藏 -->
+    <TextView
+        android:id="@+id/settingsIcon"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="36dp"
+        android:background="@drawable/settings_icon_bg"
+        android:elevation="6dp"
+        android:gravity="center"
+        android:text="⚙"
+        android:textColor="#FFFFFF"
+        android:textSize="26sp"
+        android:visibility="gone" />
+
     <!-- 加载失败错误页 -->
     <LinearLayout
         android:id="@+id/errorPanel"
